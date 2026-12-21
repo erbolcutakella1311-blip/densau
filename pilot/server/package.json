@@ -1,0 +1,22 @@
+{
+  "name": "densau-pilot-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Денсау: серверная часть пилотной версии",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "migrate": "node src/cli.js migrate",
+    "admin": "node src/cli.js admin",
+    "build:web": "node ../web/build.mjs",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^4.21.2",
+    "nodemailer": "^6.9.16",
+    "pg": "^8.13.1"
+  }
+}

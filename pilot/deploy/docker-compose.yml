@@ -1,0 +1,36 @@
+# Денсау: пилотная версия. Запуск: docker compose --env-file .env up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: densau
+      POSTGRES_USER: densau
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?задайте DB_PASSWORD в .env}
+    volumes: [ "pgdata:/var/lib/postgresql/data" ]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U densau"], interval: 10s, retries: 5 }
+
+  app:
+    build: { context: .., dockerfile: Dockerfile }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://densau:${DB_PASSWORD}@db:5432/densau
+    volumes: [ "uploads:/data/uploads" ]
+    depends_on: { db: { condition: service_healthy } }
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: [ "80:80", "443:443" ]
+    environment: { DOMAIN: "${DOMAIN:?задайте DOMAIN в .env}" }
+    volumes: [ "./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy_data:/data" ]
+    depends_on: [ app ]
+
+  # Проверка ЭЦП (НУЦ РК). Включается: docker compose --profile ecp up -d и ECP_ENABLED=1 в .env
+  ncanode:
+    image: malikzh/ncanode:latest
+    restart: unless-stopped
+    profiles: [ "ecp" ]
+
+volumes: { pgdata: {}, uploads: {}, caddy_data: {} }
